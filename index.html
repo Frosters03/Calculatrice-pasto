@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculatrice Pasteurisation</title>
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="description" content="Application de calcul des unités de pasteurisation">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Calculatrice Pasteurisation">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml, <svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.2.31/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 0;
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 70px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .description {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .equation {
+            font-style: italic;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+        
+        .main-content {
+            padding: 15px;
+        }
+        
+        .section {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        input[type="number"], input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            background-color: white;
+        }
+        
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button.calculate {
+            background-color: var(--success-color);
+        }
+        
+        button.calculate:hover {
+            background-color: #27ae60;
+        }
+        
+        button.reset {
+            background-color: var(--accent-color);
+        }
+        
+        button.reset:hover {
+            background-color: #c0392b;
+        }
+        
+        .data-points {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .results {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .coefficients {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .coefficient {
+            text-align: center;
+            padding: 10px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .coefficient-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        .calculation-result {
+            text-align: center;
+            padding: 15px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-top: 15px;
+        }
+        
+        .result-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--success-color);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: var(--dark-color);
+            color: white;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        .notification {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .warning {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .install-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            background: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .tab.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Animation pour les nouveaux éléments */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        /* Style pour les mobiles */
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 10px;
+            }
+            
+            .section {
+                padding: 12px;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            button {
+                padding: 10px;
+            }
+            
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+        }
+        
+        /* Amélioration du scroll sur mobile */
+        .main-content {
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .solution {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .solution p {
+            margin-bottom: 5px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .install-banner {
+            background: var(--secondary-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            bottom: 70px;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .install-banner p {
+            margin-bottom: 10px;
+        }
+        
+        .install-banner-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .install-banner button {
+            width: auto;
+            padding: 8px 15px;
+            margin: 0;
+        }
+        
+        #installBannerButton {
+            background: white;
+            color: var(--secondary-color);
+        }
+        
+        #dismissBanner {
+            background: transparent;
+            border: 1px solid white;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <header>
+            <h1>Calculatrice Pasteurisation</h1>
+            <p class="description">Calculez x (sonde) à partir de y (machine)</p>
+            <p class="equation">y = ax² + bx + c</p>
+            <button class="install-btn" @click="showInstallPrompt" v-if="showInstallButton">📲</button>
+        </header>
+        
+        <div class="install-banner" v-if="showInstallBanner">
+            <p>Installer l'application pour une meilleure expérience</p>
+            <div class="install-banner-buttons">
+                <button @click="installApp">Installer</button>
+                <button @click="dismissBanner">Fermer</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="tabs">
+                <div class="tab" :class="{ active: activeTab === 'calculation' }" @click="activeTab = 'calculation'">Calcul de x</div>
+                <div class="tab" :class="{ active: activeTab === 'calibration' }" @click="activeTab = 'calibration'">Étalonnage</div>
+                <div class="tab" :class="{ active: activeTab === 'coefficients' }" @click="activeTab = 'coefficients'">Coefficients</div>
+                <div class="tab" :class="{ active: activeTab === 'history' }" @click="activeTab = 'history'">Historique</div>
+            </div>
+            
+            <!-- Calcul de x -->
+            <div class="tab-content" :class="{ active: activeTab === 'calculation' }">
+                <div class="section">
+                    <h2>Calcul de x (unité de pasteurisation de la sonde)</h2>
+                    <div class="form-group">
+                        <label for="y-value">Valeur de y (unité de pasteurisation de la machine)</label>
+                        <input type="number" id="y-value" step="any" placeholder="Entrez y" v-model.number="yValue">
+                    </div>
+                    <button @click="calculateX" class="calculate">🧮 Calculer x</button>
+                    
+                    <div class="calculation-result">
+                        <p>Résultat pour x (unité de pasteurisation de la sonde)</p>
+                        <p class="result-value">{{ xResult }}</p>
+                    </div>
+                    
+                    <div class="solution" v-if="showSolution">
+                        <p><strong>Solution détaillée :</strong></p>
+                        <p>{{ equationDisplay }}</p>
+                        <p>{{ solutionSteps }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Étalonnage -->
+            <div class="tab-content" :class="{ active: activeTab === 'calibration' }">
+                <div class="section">
+                    <h2>Données d'étalonnage</h2>
+                    <p>Entrez jusqu'à 10 paires de valeurs (x, y)(x pour la sonde et y pour la machine) pour calculer les coefficients</p>
+                    
+                    <div class="data-points" v-for="(point, index) in calibrationData" :key="index">
+                        <div class="form-group">
+                            <label :for="'x-' + index">x{{ index + 1 }} (sonde)</label>
+                            <input :id="'x-' + index" type="number" step="any" :placeholder="'x' + (index + 1)" v-model.number="point.x">
+                        </div>
+                        <div class="form-group">
+                            <label :for="'y-' + index">y{{ index + 1 }} (machine)</label>
+                            <input :id="'y-' + index" type="number" step="any" :placeholder="'y' + (index + 1)" v-model.number="point.y">
+                        </div>
+                    </div>
+                    
+                    <button @click="calculateCoefficients" class="calculate">📊 Calculer les coefficients</button>
+                    <button @click="resetData" class="reset">🗑️ Réinitialiser</button>
+                    
+                    <div class="results">
+                        <h3>Coefficients calculés</h3>
+                        <div class="coefficients">
+                            <div class="coefficient">
+                                <p>a</p>
+                                <p class="coefficient-value">{{ currentA.toFixed(4) }}</p>
+                            </div>
+                            <div class="coefficient">
+                                <p>b</p>
+                                <p class="coefficient-value">{{ currentB.toFixed(4) }}</p>
+                            </div>
+                            <div class="coefficient">
+                                <p>c</p>
+                                <p class="coefficient-value">{{ currentC.toFixed(4) }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Coefficients -->
+            <div class="tab-content" :class="{ active: activeTab === 'coefficients' }">
+                <div class="section">
+                    <h2>Configuration des coefficients</h2>
+                    <div class="form-group">
+                        <label for="coeff-a">Coefficient a</label>
+                        <input type="number" id="coeff-a" step="any" placeholder="Valeur de a" v-model.number="currentA">
+                    </div>
+                    <div class="form-group">
+                        <label for="coeff-b">Coefficient b</label>
+                        <input type="number" id="coeff-b" step="any" placeholder="Valeur de b" v-model.number="currentB">
+                    </div>
+                    <div class="form-group">
+                        <label for="coeff-c">Coefficient c</label>
+                        <input type="number" id="coeff-c" step="any" placeholder="Valeur de c" v-model.number="currentC">
+                    </div>
+                    <button @click="saveCoefficients">💾 Enregistrer</button>
+                </div>
+                
+                <div class="section">
+                    <h2>Gestion du temps</h2>
+                    <div class="form-group">
+                        <label for="init-date">Date d'initialisation</label>
+                        <input type="date" id="init-date" v-model="initDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="reset-date">Prochaine réinitialisation</label>
+                        <input type="date" id="reset-date" :value="resetDate" readonly>
+                    </div>
+                    <div class="notification warning" v-if="showResetNotification">
+                        Les coefficients doivent être réinitialisés!
+                    </div>
+                    <button @click="checkReset">⏰ Vérifier</button>
+                </div>
+            </div>
+            
+            <!-- Historique -->
+            <div class="tab-content" :class="{ active: activeTab === 'history' }">
+                <div class="section">
+                    <h2>Historique des calculs</h2>
+                    <div v-if="calculationHistory.length === 0" class="notification">
+                        Aucun calcul dans l'historique
+                    </div>
+                    <div v-else>
+                        <div class="history-item" v-for="(item, index) in calculationHistory" :key="index">
+                            <p><strong>Calcul #{{ index + 1 }}</strong> - {{ item.timestamp }}</p>
+                            <p>Formule: {{ item.formula }}</p>
+                            <p>Avec y = {{ item.y.toFixed(2) }}, x = {{ item.x.toFixed(4) }}</p>
+                        </div>
+                    </div>
+                    <button @click="clearHistory" class="reset">🧹 Effacer l'historique</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Application Pasteurisation de SIDA & ZEKENG &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // Service Worker pour l'installation
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js').then(function(registration) {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, function(err) {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+
+        const { createApp, ref, computed, onMounted, watch } = Vue;
+        
+        createApp({
+            setup() {
+                // États réactifs
+                const activeTab = ref('calculation');
+                const yValue = ref(null);
+                const xResult = ref('-');
+                const currentA = ref(0);
+                const currentB = ref(0);
+                const currentC = ref(0);
+                const calibrationData = ref(Array(10).fill().map(() => ({ x: null, y: null })));
+                const initDate = ref(new Date().toISOString().split('T')[0]);
+                const resetDate = ref('');
+                const showResetNotification = ref(false);
+                const calculationHistory = ref([]);
+                const equationDisplay = ref('');
+                const solutionSteps = ref('');
+                const showSolution = ref(false);
+                const deferredPrompt = ref(null);
+                const showInstallBanner = ref(false);
+                const showInstallButton = ref(false);
+                
+                // Calculer la date de réinitialisation
+                const calculateResetDate = () => {
+                    if (!initDate.value) return;
+                    
+                    const initDateObj = new Date(initDate.value);
+                    const resetDateObj = new Date(initDateObj);
+                    resetDateObj.setDate(initDateObj.getDate() + 21); // 3 semaines = 21 jours
+                    
+                    resetDate.value = resetDateObj.toISOString().split('T')[0];
+                    checkResetNeeded();
+                };
+                
+                // Vérifier si une réinitialisation est nécessaire
+                const checkResetNeeded = () => {
+                    if (!resetDate.value) return;
+                    
+                    const today = new Date();
+                    const resetDateObj = new Date(resetDate.value);
+                    
+                    showResetNotification.value = today >= resetDateObj;
+                };
+                
+                // Calculer x à partir de y
+                const calculateX = () => {
+                    if (yValue.value === null || isNaN(yValue.value)) {
+                        showNotification('Veuillez entrer une valeur valide pour y', 'warning');
+                        return;
+                    }
+                    
+                    if (currentA.value === 0 && currentB.value === 0) {
+                        showNotification('Les coefficients a et b ne peuvent pas être tous les deux zéro', 'warning');
+                        return;
+                    }
+                    
+                    // Résoudre l'équation du second degré : ax² + bx + (c - y) = 0
+                    const y = yValue.value;
+                    const discriminant = currentB.value * currentB.value - 4 * currentA.value * (currentC.value - y);
+                    
+                    equationDisplay.value = `Équation: ${currentA.value.toFixed(4)}x² + ${currentB.value.toFixed(4)}x + ${(currentC.value - y).toFixed(4)} = 0`;
+                    
+                    if (discriminant < 0) {
+                        xResult.value = 'Aucune solution réelle';
+                        solutionSteps.value = "Le discriminant est négatif, il n'y a pas de solution réelle.";
+                    } else if (discriminant === 0) {
+                        const x = -currentB.value / (2 * currentA.value);
+                        xResult.value = x.toFixed(4);
+                        solutionSteps.value = `Discriminant = 0, solution unique: x = -b/(2a) = ${x.toFixed(4)}`;
+                    } else {
+                        const x1 = (-currentB.value + Math.sqrt(discriminant)) / (2 * currentA.value);
+                        const x2 = (-currentB.value - Math.sqrt(discriminant)) / (2 * currentA.value);
+                        
+                        // En contexte réel, on choisit généralement la solution positive
+                        const solution = (x1 >= 0 && x2 < 0) ? x1 : (x2 >= 0 && x1 < 0) ? x2 : Math.max(x1, x2);
+                        xResult.value = solution.toFixed(4);
+                        
+                        solutionSteps.value = `Discriminant = ${discriminant.toFixed(4)} > 0, deux solutions: x₁ = ${x1.toFixed(4)}, x₂ = ${x2.toFixed(4)}. `;
+                        solutionSteps.value += `Solution retenue: ${solution.toFixed(4)} (valeur positive ou la plus grande)`;
+                    }
+                    
+                    showSolution.value = true;
+                    
+                    // Ajouter à l'historique
+                    if (!isNaN(parseFloat(xResult.value))) {
+                        addToHistory(y, parseFloat(xResult.value));
+                    }
+                };
+                
+                // Ajouter un calcul à l'historique
+                const addToHistory = (y, x) => {
+                    calculationHistory.value.unshift({
+                        y: y,
+                        x: x,
+                        timestamp: new Date().toLocaleString(),
+                        formula: `y = ${currentA.value.toFixed(2)}x² + ${currentB.value.toFixed(2)}x + ${currentC.value.toFixed(2)}`
+                    });
+                    
+                    // Garder seulement les 20 derniers calculs
+                    if (calculationHistory.value.length > 20) {
+                        calculationHistory.value.pop();
+                    }
+                    
+                    saveToLocalStorage();
+                };
+                
+                // Calculer les coefficients à partir des données d'étalonnage
+                const calculateCoefficients = () => {
+                    // Filtrer les données valides
+                    const validData = calibrationData.value.filter(point => 
+                        point.x !== null && !isNaN(point.x) && point.y !== null && !isNaN(point.y)
+                    );
+                    
+                    if (validData.length < 3) {
+                        showNotification('Au moins 3 paires de données sont nécessaires pour calculer les coefficients', 'warning');
+                        return;
+                    }
+                    
+                    // Calculer les coefficients avec la méthode des moindres carrés
+                    let Sx = 0, Sy = 0, Sx2 = 0, Sx3 = 0, Sx4 = 0, Sxy = 0, Sx2y = 0;
+                    const n = validData.length;
+                    
+                    for (const point of validData) {
+                        const x = point.x;
+                        const y = point.y;
+                        const x2 = x * x;
+                        const x3 = x2 * x;
+                        const x4 = x3 * x;
+                        
+                        Sx += x;
+                        Sy += y;
+                        Sx2 += x2;
+                        Sx3 += x3;
+                        Sx4 += x4;
+                        Sxy += x * y;
+                        Sx2y += x2 * y;
+                    }
+                    
+                    // Résoudre le système d'équations pour trouver a, b, c
+                    const D = n * (Sx2 * Sx4 - Sx3 * Sx3) - Sx * (Sx * Sx4 - Sx2 * Sx3) + Sx2 * (Sx * Sx3 - Sx2 * Sx2);
+                    const Da = Sy * (Sx2 * Sx4 - Sx3 * Sx3) - Sx * (Sxy * Sx4 - Sx3 * Sx2y) + Sx2 * (Sxy * Sx3 - Sx2 * Sx2y);
+                    const Db = n * (Sxy * Sx4 - Sx3 * Sx2y) - Sy * (Sx * Sx4 - Sx2 * Sx3) + Sx2 * (Sx * Sx2y - Sxy * Sx2);
+                    const Dc = n * (Sx2 * Sx2y - Sx3 * Sxy) - Sx * (Sx * Sx2y - Sx2 * Sxy) + Sy * (Sx * Sx3 - Sx2 * Sx2);
+                    
+                    currentA.value = Da / D;
+                    currentB.value = Db / D;
+                    currentC.value = Dc / D;
+                    
+                    saveToLocalStorage();
+                    showNotification('Coefficients calculés et enregistrés avec succès!', 'success');
+                };
+                
+                // Réinitialiser les données d'étalonnage
+                const resetData = () => {
+                    calibrationData.value = Array(10).fill().map(() => ({ x: null, y: null }));
+                    saveToLocalStorage();
+                    showNotification('Données réinitialisées', 'success');
+                };
+                
+                // Enregistrer les coefficients
+                const saveCoefficients = () => {
+                    saveToLocalStorage();
+                    showNotification('Coefficients enregistrés avec succès!', 'success');
+                };
+                
+                // Effacer l'historique
+                const clearHistory = () => {
+                    calculationHistory.value = [];
+                    saveToLocalStorage();
+                    showNotification('Historique effacé', 'success');
+                };
+                
+                // Vérifier la réinitialisation
+                const checkReset = () => {
+                    calculateResetDate();
+                };
+                
+                // Afficher une notification
+                const showNotification = (message, type) => {
+                    // Implémentation simple pour l'exemple
+                    alert(`${type === 'warning' ? '⚠️ ' : '✅ '} ${message}`);
+                };
+                
+                // Sauvegarder dans le localStorage
+                const saveToLocalStorage = () => {
+                    const data = {
+                        a: currentA.value,
+                        b: currentB.value,
+                        c: currentC.value,
+                        calibrationData: calibrationData.value,
+                        initDate: initDate.value,
+                        history: calculationHistory.value
+                    };
+                    
+                    localStorage.setItem('pasteurizationCalculator', JSON.stringify(data));
+                };
+                
+                // Charger depuis le localStorage
+                const loadFromLocalStorage = () => {
+                    const savedData = localStorage.getItem('pasteurizationCalculator');
+                    
+                    if (savedData) {
+                        const data = JSON.parse(savedData);
+                        
+                        currentA.value = data.a || 0;
+                        currentB.value = data.b || 0;
+                        currentC.value = data.c || 0;
+                        
+                        calibrationData.value = data.calibrationData || Array(10).fill().map(() => ({ x: null, y: null }));
+                        
+                        if (data.initDate) {
+                            initDate.value = data.initDate;
+                        }
+                        
+                        calculationHistory.value = data.history || [];
+                    }
+                    
+                    calculateResetDate();
+                };
+                
+                // Gestion de l'installation PWA
+                const installApp = () => {
+                    if (deferredPrompt.value) {
+                        deferredPrompt.value.prompt();
+                        deferredPrompt.value.userChoice.then((choiceResult) => {
+                            if (choiceResult.outcome === 'accepted') {
+                                console.log('Utilisateur a accepté l installation');
+                                showInstallBanner.value = false;
+                                showInstallButton.value = false;
+                            } else {
+                                console.log('Utilisateur a refusé l installation');
+                            }
+                            deferredPrompt.value = null;
+                        });
+                    }
+                };
+                
+                const showInstallPrompt = () => {
+                    installApp();
+                };
+                
+                const dismissBanner = () => {
+                    showInstallBanner.value = false;
+                };
+                
+                // Au montage du composant
+                onMounted(() => {
+                    loadFromLocalStorage();
+                    
+                    // Gestion de l'installation PWA
+                    window.addEventListener('beforeinstallprompt', (e) => {
+                        e.preventDefault();
+                        deferredPrompt.value = e;
+                        showInstallButton.value = true;
+                        showInstallBanner.value = true;
+                    });
+                    
+                    window.addEventListener('appinstalled', () => {
+                        showInstallBanner.value = false;
+                        showInstallButton.value = false;
+                        deferredPrompt.value = null;
+                    });
+                    
+                    // Vérifier si on est en mode standalone (déjà installé)
+                    if (window.matchMedia('(display-mode: standalone)').matches) {
+                        showInstallButton.value = false;
+                        showInstallBanner.value = false;
+                    }
+                });
+                
+                // Watchers
+                watch(initDate, () => {
+                    calculateResetDate();
+                    saveToLocalStorage();
+                });
+                
+                watch([currentA, currentB, currentC], () => {
+                    saveToLocalStorage();
+                });
+                
+                watch(calibrationData, () => {
+                    saveToLocalStorage();
+                }, { deep: true });
+                
+                return {
+                    activeTab,
+                    yValue,
+                    xResult,
+                    currentA,
+                    currentB,
+                    currentC,
+                    calibrationData,
+                    initDate,
+                    resetDate,
+                    showResetNotification,
+                    calculationHistory,
+                    equationDisplay,
+                    solutionSteps,
+                    showSolution,
+                    showInstallBanner,
+                    showInstallButton,
+                    calculateX,
+                    calculateCoefficients,
+                    resetData,
+                    saveCoefficients,
+                    clearHistory,
+                    checkReset,
+                    installApp,
+                    showInstallPrompt,
+                    dismissBanner
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
